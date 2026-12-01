@@ -1,0 +1,29 @@
+{
+  "package": {
+    "Name": "OpenAI.Codex",
+    "PublisherId": "2p2nqsd0c76g0",
+    "SignatureKind": "Store",
+    "Status": "Ok",
+    "IsDevelopmentMode": false,
+    "IsFramework": false,
+    "Version": "9.8.7.0"
+  },
+  "manifest": {
+    "name": "browser",
+    "version": "7.6.5"
+  },
+  "files": [
+    {
+      "path": "scripts/browser-client.mjs",
+      "content": "// Synthetic browser client fixture.\n"
+    },
+    {
+      "path": "scripts/browser-service.mjs",
+      "content": "// Synthetic browser service fixture.\n"
+    },
+    {
+      "path": "assets/payload.txt",
+      "content": "synthetic asset content\n"
+    }
+  ]
+}

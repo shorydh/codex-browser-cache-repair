@@ -1,0 +1,53 @@
+name: Windows tests
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Local-equivalent test path
+        type: choice
+        required: true
+        default: verify
+        options:
+          - verify
+          - prove-failure
+
+permissions:
+  contents: read
+
+jobs:
+  windows-tests:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run isolated tests
+        shell: powershell
+        env:
+          PROJECT_TEST_MODE: ${{ inputs.mode || 'verify' }}
+        run: |
+          . .\tests\TestFixtures.ps1
+          $desktop = Join-Path $PSHOME 'powershell.exe'
+          $runParent = Join-Path (Get-Location).ProviderPath '.test-runs'
+          $runName = "ci-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          if ($runName -notmatch '\Aci-[0-9]+-[0-9]+\z' -or $env:PROJECT_TEST_MODE -notin 'verify','prove-failure') {
+              throw 'Invalid isolated test run parameters.'
+          }
+          $volume = [IO.DriveInfo]::new([IO.Path]::GetPathRoot($runParent))
+          $build = Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
+          [ordered]@{
+              Runner='windows-2025'; Image=$env:ImageOS; ImageVersion=$env:ImageVersion
+              WindowsBuild=($build.CurrentBuild + '.' + $build.UBR); Process64Bit=[Environment]::Is64BitProcess
+              FileSystem=$volume.DriveFormat; PowerShell=$PSVersionTable.PSVersion.ToString()
+              Node=(& node.exe --version); Mode=$env:PROJECT_TEST_MODE
+          } | ConvertTo-Json -Compress
+          if ($env:PROJECT_TEST_MODE -eq 'prove-failure') {
+              Assert-PlainAncestors $runParent
+              [void][IO.Directory]::CreateDirectory($runParent)
+              $null = New-TestDirectory (Join-Path $runParent ($runName + '-baseline'))
+          }
+          & $desktop -NoLogo -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File .\tests\Invoke-ProjectTests.ps1 -RunName $runName -RedactedOutput
+          exit $LASTEXITCODE

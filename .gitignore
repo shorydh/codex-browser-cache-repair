@@ -1,0 +1,21 @@
+# Local operating state and installation metadata
+status.json
+status-*.tmp
+browser-deployment/
+installation.json
+install-metadata.json
+.codex/
+plugins/cache/
+
+# Isolated runs, local evidence and development dependencies
+/.test-runs/
+/.dev-deps/
+/records/
+/test-results/
+/evidence/
+*.log
+*.tmp
+
+# Build outputs
+/build/
+/dist/
