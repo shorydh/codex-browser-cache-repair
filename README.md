@@ -6,9 +6,11 @@
 
 ## 已验证的环境
 
-专用 Windows 虚拟机为 Windows 11 Enterprise Evaluation 26H2（26300.9457）、x64、同卷 NTFS、Windows PowerShell 5.1、原生 WSH/JScript 和已登录的非管理员用户。已验证登记的 Store 包 `OpenAI.Codex` 26.1120.6357.0 与 Browser 26.1120.50957。目标为当前用户已存在的普通 `.codex` 目录。
+首次实测使用的专用 Windows 虚拟机为 Windows 11 Enterprise Evaluation 26H2（26300.9457）、x64、同卷 NTFS、Windows PowerShell 5.1、原生 WSH/JScript 和已登录的非管理员用户。已验证登记的 Store 包 `OpenAI.Codex` 26.1120.6357.0 与 Browser 26.1120.50957。目标为当前用户已存在的普通 `.codex` 目录。
 
-普通用户安装、升级、故障恢复和卸载，手动、自然定时及真实重新登录触发，原生启动器的退出传递与桌面静默，以及实际客户端使用修复后的缓存调用内置浏览器，均由相同安装与运行脚本在该专用环境完成实测。P4-U1（真实 Store 更新后，由自然定时或真实登录触发检查，再由同一客户端使用浏览器）尚未验证。P4-U2（更新后跨组件补齐）亦未触发。
+普通用户安装、升级、故障恢复和卸载，手动、自然定时及真实重新登录触发，原生启动器的退出传递与桌面静默，以及实际客户端使用修复后的缓存调用内置浏览器，均由相同安装与运行脚本在该专用环境完成实测。
+
+2026-12-05，在 Windows 11 Enterprise Evaluation 26300.9974 x64 的同一普通用户环境中，Store 版 Codex 从 `26.1120.6357.0` 更新至 `26.1123.13983.0`。原登录任务自动补齐新版浏览器缓存，159 个文件的 SHA-256 全部与官方包一致。更新后的 Codex 从该缓存加载内置浏览器，实际访问本地测试页并读回验证码。
 
 Win10、Win11 Home／Pro、其他 Windows 版本和内部版本号、ARM64、跨盘 WindowsApps、其他文件系统、加密文件、非交互用户及其他组织策略未验证。[环境、结果及限制](docs/compatibility.md)
 
@@ -73,7 +75,7 @@ powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned 
 
 标准输出给出本次 JSON。结果 `Deployed`／`AlreadyPresent` 返回 0，`Failed` 返回 1，`Busy` 返回 2。原子快照 `browser-deployment/status.json` 保存本次已落盘结果和最多七次既往运行摘要。使用 RunId、起止时间、DurationMs、Phase、ErrorKind、数量和 StatusSaved 判断当前运行；Trigger 未知时写 Unknown。Busy 或状态不可写时以当前输出和非零退出为准，旧快照仍在。快照包含与当前组件有关的本地路径，供本机诊断。历史摘要排除自由格式错误文本和绝对路径。
 
-此实现覆盖已检查的目录、冲突和受控并发。部分补齐可能分多轮完成，外部同权程序与官方更新器可能在检查后改变文件。上述 Store 包实测逐项校验 159 个文件，首次恢复耗时约 7.2 秒，复核约 2.5–6.1 秒。实际耗时取决于组件内容与系统负载。
+此实现覆盖已检查的目录、冲突和受控并发。部分补齐可能分多轮完成，外部同权程序与官方更新器可能在检查后改变文件。在 26300.9457 的首次实测中，工具逐项校验 159 个文件，首次恢复耗时约 7.2 秒，复核约 2.5–6.1 秒。实际耗时取决于组件内容与系统负载。
 
 ## 本地与托管回归
 
